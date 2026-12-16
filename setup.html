@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111827">
+  <title>First-Run Setup — STOW</title>
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body data-page="setup">
+  <main class="auth-wrap">
+    <section class="auth-card">
+      <div class="auth-head">
+        <a href="/" class="brand-lockup">
+          <img src="/static/stow_icon.svg" width="28" height="28" alt="">
+          <span class="brand-mark">STOW</span>
+        </a>
+        <h1>Set up your STOW workspace</h1>
+        <p class="muted">Create your business main store and owner account.</p>
+      </div>
+
+      <form id="setup-form" class="form-stack">
+        <div class="field">
+          <label for="setup-biz">Business name</label>
+          <input id="setup-biz" type="text" required placeholder="e.g. Salcom Trading Ltd">
+        </div>
+        <div class="field">
+          <label for="setup-store">Main store name</label>
+          <input id="setup-store" type="text" required placeholder="e.g. Main Warehouse">
+        </div>
+        <div class="field">
+          <label for="setup-addr">Main store address (optional)</label>
+          <input id="setup-addr" type="text" placeholder="Street, city">
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="setup-owner">Owner full name</label>
+            <input id="setup-owner" type="text" required>
+          </div>
+          <div class="field">
+            <label for="setup-user">Owner username</label>
+            <input id="setup-user" type="text" required autocomplete="username">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="setup-email">Email (optional)</label>
+            <input id="setup-email" type="email" autocomplete="email">
+          </div>
+          <div class="field">
+            <label for="setup-phone">Phone (optional)</label>
+            <input id="setup-phone" type="tel" autocomplete="tel">
+          </div>
+        </div>
+        <div class="field">
+          <label for="setup-pin">Owner password (min 8 characters)</label>
+          <input id="setup-pin" type="password" minlength="8" required autocomplete="new-password">
+        </div>
+        <div id="setup-error" class="form-error hidden" role="alert"></div>
+        <button type="submit" class="btn btn-primary btn-full">Create owner account</button>
+      </form>
+
+      <div class="quiet-footer quiet-footer-row">
+        <span>Already configured? <a href="/login" class="nav-link">Sign in</a></span>
+        <a href="/" class="nav-link">Home</a>
+      </div>
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>

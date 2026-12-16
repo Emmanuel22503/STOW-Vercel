@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" role="img" aria-label="STOW mark">
+  <rect x="2" y="2" width="28" height="28" rx="6" fill="#111827"/>
+  <path d="M9 12L16 8L23 12V20L16 24L9 20V12Z" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M16 15.8L23 12M16 15.8L9 12M16 15.8V24" stroke="#0D6E52" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="16" cy="8" r="1.5" fill="#10B981"/>
+</svg>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111827">
+  <title>Sign In — STOW</title>
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body data-page="login">
+  <main class="auth-wrap">
+    <section class="auth-card">
+      <div class="auth-head">
+        <a href="/" class="brand-lockup">
+          <img src="/static/stow_icon.svg" width="28" height="28" alt="">
+          <span class="brand-mark">STOW</span>
+        </a>
+        <h1>Sign in to STOW</h1>
+        <p class="muted">Enter your username or email and password.</p>
+      </div>
+
+      <form id="login-form" class="form-stack">
+        <div class="field">
+          <label for="login-user">Username or email</label>
+          <input id="login-user" type="text" required autocomplete="username">
+        </div>
+        <div class="field">
+          <label for="login-pin">Password</label>
+          <input id="login-pin" type="password" required autocomplete="current-password">
+        </div>
+        <div id="login-error" class="form-error hidden" role="alert"></div>
+        <button type="submit" class="btn btn-primary btn-full">Sign in</button>
+      </form>
+
+      <div id="login-setup-hint" class="notice-box hidden">
+        First time here? <a href="/setup" class="nav-link">Complete workspace setup</a>
+      </div>
+
+      <div class="quiet-footer quiet-footer-row">
+        <a href="/" class="nav-link">Back to home</a>
+        <span><a href="/privacy" class="nav-link">Privacy</a> · <a href="/terms" class="nav-link">Terms</a></span>
+      </div>
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>

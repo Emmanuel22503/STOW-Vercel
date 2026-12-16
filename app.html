@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111827">
+  <title>Workspace — STOW</title>
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body data-page="app">
+  <div id="app-root" class="app-shell" data-role="" data-csrf="" data-default-view="overview">
+    <aside class="rail" aria-label="Workspace navigation">
+      <div>
+        <div class="rail-header">
+          <a href="/app" class="brand-lockup">
+            <img src="/static/stow_icon.svg" width="24" height="24" alt="">
+            <span class="brand-mark">STOW</span>
+          </a>
+          <div id="biz-name" class="biz-name">Loading...</div>
+        </div>
+        <nav class="rail-nav">
+          <button type="button" class="nav-item active" data-nav="overview">Overview</button>
+          <button type="button" class="nav-item" data-nav="stock">Stock</button>
+          <button type="button" class="nav-item" data-nav="transfers">Transfers</button>
+          <button type="button" class="nav-item" data-nav="locations">Locations</button>
+          <button type="button" class="nav-item" data-nav="discrepancies">Discrepancies</button>
+          <button type="button" class="nav-item owner-only hidden" data-nav="team">Team</button>
+          <button type="button" class="nav-item owner-only hidden" data-nav="activity">Activity</button>
+        </nav>
+      </div>
+      <div class="rail-footer">
+        <div class="user-card">
+          <div id="user-name" class="user-name"></div>
+          <div id="user-role" class="user-role"></div>
+        </div>
+        <button id="btn-logout" type="button" class="btn btn-secondary btn-sm btn-full">Sign out</button>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="btn-mobile-nav" type="button" class="btn-icon" aria-label="Toggle navigation">&#9776;</button>
+          <h1 id="page-title">Overview</h1>
+        </div>
+        <div class="toolbar-actions">
+          <button id="btn-open-stock-in" type="button" class="btn btn-secondary btn-sm staff-only hidden">Stock-in</button>
+          <button id="btn-open-transfer" type="button" class="btn btn-primary btn-sm staff-only hidden">New transfer</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <section id="view-overview" class="view-section">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Available stock value (GHS)</div>
+              <div id="kpi-available" class="kpi-value mono tabular">0.00</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">In-transit value (GHS)</div>
+              <div id="kpi-transit" class="kpi-value mono tabular">0.00</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Pending transfers</div>
+              <div id="kpi-pending" class="kpi-value mono tabular">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Open discrepancies</div>
+              <div id="kpi-variances" class="kpi-value mono tabular">0</div>
+            </div>
+          </div>
+
+          <div id="overview-capital-bar" class="panel panel-pad"></div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Recent transfers</h2>
+              <button type="button" class="btn-link" data-goto="transfers">View all</button>
+            </div>
+            <div id="overview-transfers"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Low stock alerts</h2>
+              <button type="button" class="btn-link" data-goto="stock">Manage stock</button>
+            </div>
+            <div id="overview-lowstock"></div>
+          </div>
+        </section>
+
+        <section id="view-stock" class="view-section hidden">
+          <div class="toolbar">
+            <input id="stock-search" class="input" type="search" placeholder="Search by SKU or item name...">
+            <div class="toolbar-actions staff-only hidden">
+              <button id="btn-open-item" type="button" class="btn btn-primary btn-sm">Add item</button>
+              <button id="btn-open-import" type="button" class="btn btn-secondary btn-sm">Import CSV</button>
+              <button id="btn-export-csv" type="button" class="btn btn-secondary btn-sm">Export CSV</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div id="stock-table-wrap"></div>
+          </div>
+        </section>
+
+        <section id="view-transfers" class="view-section hidden">
+          <div class="split-layout drawer-closed">
+            <div class="panel">
+              <div class="panel-head">
+                <h2>Transfers</h2>
+              </div>
+              <div id="transfers-table-wrap"></div>
+            </div>
+            <aside id="transfer-drawer" class="panel hidden" aria-label="Transfer details">
+              <div class="panel-head">
+                <div>
+                  <h2 id="drawer-waybill" class="mono"></h2>
+                  <div id="drawer-route" class="muted text-sm"></div>
+                </div>
+                <button id="btn-close-drawer" type="button" class="btn-icon" aria-label="Close drawer">&times;</button>
+              </div>
+              <div id="drawer-content" class="drawer-body"></div>
+            </aside>
+          </div>
+        </section>
+
+        <section id="view-locations" class="view-section hidden">
+          <div class="toolbar">
+            <span class="muted text-sm">Main store and branch inventory summary</span>
+            <div class="toolbar-actions owner-only hidden">
+              <button id="btn-open-location" type="button" class="btn btn-primary btn-sm">Add location</button>
+            </div>
+          </div>
+          <div id="locations-grid" class="card-grid"></div>
+        </section>
+
+        <section id="view-discrepancies" class="view-section hidden">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Transfer discrepancies</h2>
+              <span class="muted text-sm">Owner authorization required</span>
+            </div>
+            <div id="variances-table-wrap"></div>
+          </div>
+        </section>
+
+        <section id="view-team" class="view-section hidden">
+          <div class="toolbar">
+            <span class="muted text-sm">Authorized staff accounts</span>
+            <div class="toolbar-actions owner-only hidden">
+              <button id="btn-open-user" type="button" class="btn btn-primary btn-sm">Add team member</button>
+            </div>
+          </div>
+          <div id="team-error" class="form-error hidden" role="alert"></div>
+          <div class="panel">
+            <div id="team-table-wrap"></div>
+          </div>
+        </section>
+
+        <section id="view-activity" class="view-section hidden">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Audit log</h2>
+              <span id="audit-integrity-label" class="mono text-sm muted">Verifying...</span>
+            </div>
+            <div id="activity-table-wrap"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="modal-title"></h2>
+        <button id="btn-close-modal" type="button" class="btn-icon" aria-label="Close dialog">&times;</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
