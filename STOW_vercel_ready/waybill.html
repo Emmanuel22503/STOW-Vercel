@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111827">
+  <title>Printable Waybill — STOW by SALCOM</title>
+  <link rel="icon" type="image/svg+xml" href="/static/stow_icon.svg">
+  <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <script src="/static/theme.js"></script>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body data-page="print">
+  <main id="print-page-wrap" class="print-page">
+    <div class="print-controls no-print">
+      <button id="btn-print-waybill" type="button" class="btn btn-primary btn-sm">Print waybill</button>
+      <div class="seg-group" role="group" aria-label="Paper size">
+        <button id="btn-layout-a4" type="button" class="seg-btn active">A4 Sheet</button>
+        <button id="btn-layout-80mm" type="button" class="seg-btn">80mm Thermal</button>
+      </div>
+      <a href="/app" class="btn btn-secondary btn-sm">Back to workspace</a>
+    </div>
+    <div id="waybill-error" class="form-error hidden" role="alert"></div>
+    <section id="waybill-sheet" class="waybill-sheet">
+      <div class="empty-state">Loading waybill...</div>
+    </section>
+  </main>
+  <script src="/static/qr.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

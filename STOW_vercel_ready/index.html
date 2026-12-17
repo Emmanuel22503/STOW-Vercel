@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111827">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="STOW">
+  <meta name="description" content="STOW by SALCOM — Multi-location stock ledger, blind-count branch receiving, daily stock-out tracking, and offline draft queueing.">
+  <title>STOW by SALCOM — Multi-Location Stock &amp; Dispatch</title>
+  <link rel="icon" type="image/svg+xml" href="/static/stow_icon.svg">
+  <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <script src="/static/theme.js"></script>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body data-page="welcome">
+
+  <div class="welcome-page">
+    <header class="welcome-nav">
+      <div class="welcome-inner welcome-nav-row">
+        <a href="/welcome" class="brand-lockup">
+          <img src="/static/stow_icon.svg" width="30" height="30" alt="STOW emblem">
+          <span class="brand-stack">
+            <span class="brand-mark">STOW</span>
+            <span class="brand-sub">by SALCOM</span>
+          </span>
+        </a>
+        <nav class="welcome-mid-links" aria-label="Page sections">
+          <a href="#audience" class="nav-link">Who it's for</a>
+          <a href="#workspace" class="nav-link">Workspace</a>
+          <a href="#locations" class="nav-link">How it works</a>
+        </nav>
+        <nav class="welcome-actions" aria-label="Account actions">
+          <button type="button" class="btn btn-secondary btn-sm theme-cycle-btn" data-theme-cycle aria-label="Switch color theme"><span class="theme-cycle-dot" aria-hidden="true"></span><span data-theme-label>System</span></button>
+          <button type="button" class="btn btn-secondary btn-sm btn-install-pwa hidden">Install app</button>
+          <a href="/login" class="btn btn-secondary btn-sm">Sign in</a>
+          <a href="/setup" class="btn btn-primary btn-sm">Start setup</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="ref-hero scroll-section is-visible">
+        <img class="hero-bg-photo" src="/static/hero_west_africa.webp" alt="" aria-hidden="true">
+        <div class="hero-bg-veil" aria-hidden="true"></div>
+        <div class="welcome-inner hero-foreground">
+          <div class="hero-center">
+            <div class="hero-brand-stage">
+              <div class="hero-brand-lockup">
+                <img src="/static/stow_icon.svg" width="56" height="56" alt="STOW emblem">
+                <span class="hero-brand-word">STOW</span>
+              </div>
+              <p class="hero-brand-tag">Multi-location stock control by SALCOM</p>
+            </div>
+
+            <div id="hero-rotator" class="hero-rotator" aria-live="polite">
+              <h1 id="hero-motion-title" class="ref-hero-title">Every unit moved, verified by count.</h1>
+              <p id="hero-motion-detail" class="hero-motion-detail">Know what leaves your main store, what arrives at each branch, and what gets sold or written off daily.</p>
+            </div>
+
+            <div class="ref-cta-row">
+              <a href="/setup" class="btn btn-primary btn-lg">Start setup</a>
+              <a href="/login" class="btn btn-secondary btn-lg">Sign in</a>
+              <button type="button" class="btn btn-secondary btn-lg btn-install-pwa hidden">Install STOW app</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="audience" class="audience-band scroll-section">
+        <div class="welcome-inner">
+          <h2 class="band-heading">Built for owners who run physical stock with staff.</h2>
+          <p class="band-sub">Designed for sole proprietors and multi-branch teams who need clear accountability across shifts and deliveries.</p>
+          <div class="audience-stack">
+            <article class="audience-row scroll-section">
+              <div class="split-photo-frame">
+                <img class="split-photo" src="/static/hero_photo_4.webp" loading="lazy" alt="Retail shop counter with stock tablet">
+              </div>
+              <div class="audience-copy">
+                <h3>Shops</h3>
+                <p>Keep main stockroom and shop floor counts honest across shifts, daily sales deductions, and branch deliveries.</p>
+              </div>
+            </article>
+
+            <article class="audience-row audience-row-flip scroll-section">
+              <div class="audience-copy">
+                <h3>Pharmacies</h3>
+                <p>Track batch numbers, expiry dates, and every carton moving between your main store and dispensary branches.</p>
+              </div>
+              <div class="split-photo-frame">
+                <img class="split-photo" src="/static/audience_pharmacy.webp" loading="lazy" alt="Pharmacy dispensary shelves with medicine bottles">
+              </div>
+            </article>
+
+            <article class="audience-row scroll-section">
+              <div class="split-photo-frame">
+                <img class="split-photo" src="/static/audience_minimart.webp" loading="lazy" alt="Stocked mini-mart aisles and grocery shelves">
+              </div>
+              <div class="audience-copy">
+                <h3>Mini-Marts</h3>
+                <p>Spot missing items, expiry risks, and daily wastage early before shelf shortages add up across outlets.</p>
+              </div>
+            </article>
+
+            <article class="audience-row audience-row-flip scroll-section">
+              <div class="audience-copy">
+                <h3>Restaurants</h3>
+                <p>Control kitchen supplies from central storage to every restaurant branch with daily stock-out and spoilage logs.</p>
+              </div>
+              <div class="split-photo-frame">
+                <img class="split-photo" src="/static/audience_restaurant.webp" loading="lazy" alt="Commercial restaurant kitchen and stainless storage racks">
+              </div>
+            </article>
+
+            <article class="audience-row scroll-section">
+              <div class="split-photo-frame">
+                <img class="split-photo" src="/static/hero_photo_1.webp" loading="lazy" alt="Wholesale warehouse racking and boxed pallets">
+              </div>
+              <div class="audience-copy">
+                <h3>Wholesale Distributors</h3>
+                <p>Keep bulk dispatches honest with 6-character handoff waybills, scannable QR codes, and blind branch verification.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="workspace" class="showcase-band scroll-section">
+        <div class="welcome-inner">
+          <h2 class="band-heading">One calm workspace for your main store and every branch.</h2>
+          <p class="band-sub">See stock values, active transfers, expiry warnings, and branch confirmations without digging through spreadsheets.</p>
+
+          <div class="app-frame" aria-label="STOW workspace preview">
+            <div class="app-frame-bar">
+              <span class="app-frame-title">STOW by SALCOM — Main Store and Branches</span>
+              <span class="mono app-frame-cur">Live Cloud Ledger</span>
+            </div>
+
+            <div class="app-frame-body">
+              <aside class="app-frame-rail" aria-hidden="true">
+                <div class="app-frame-nav-item">Overview</div>
+                <div class="app-frame-nav-item active">Stock</div>
+                <div class="app-frame-nav-item">Transfers</div>
+                <div class="app-frame-nav-item">Movements</div>
+                <div class="app-frame-nav-item">Branches</div>
+                <div class="app-frame-nav-item">Audit</div>
+              </aside>
+
+              <div class="app-frame-main">
+                <div class="frame-kpi-row">
+                  <div class="frame-kpi-card">
+                    <div class="frame-kpi-label">Stock Value (GHS)</div>
+                    <div class="frame-kpi-val mono tabular" data-count-to="148420">148,420</div>
+                  </div>
+                  <div class="frame-kpi-card">
+                    <div class="frame-kpi-label">In Transit</div>
+                    <div class="frame-kpi-val mono tabular" data-count-to="15" data-suffix=" units">15 units</div>
+                  </div>
+                  <div class="frame-kpi-card">
+                    <div class="frame-kpi-label">Pending Counts</div>
+                    <div class="frame-kpi-val tabular" data-count-to="2" data-suffix=" branches">2 branches</div>
+                  </div>
+                </div>
+
+                <div class="folder-grid">
+                  <div class="folder-card">
+                    <img class="folder-thumb" src="/static/hero_photo_1.webp" loading="lazy" alt="Main Store shelving">
+                    <div class="folder-meta">
+                      <div class="folder-name">Main Store</div>
+                      <div class="folder-stat tabular" data-count-to="142" data-suffix=" items stored">142 items stored</div>
+                    </div>
+                  </div>
+                  <div class="folder-card">
+                    <img class="folder-thumb" src="/static/hero_photo_2.webp" loading="lazy" alt="Dispatch Bay cartons">
+                    <div class="folder-meta">
+                      <div class="folder-name">Dispatch Bay</div>
+                      <div class="folder-stat tabular" data-count-to="45" data-suffix=" units in transit">45 units in transit</div>
+                    </div>
+                  </div>
+                  <div class="folder-card">
+                    <img class="folder-thumb" src="/static/hero_photo_3.webp" loading="lazy" alt="Aisle 7 Bulk storage">
+                    <div class="folder-meta">
+                      <div class="folder-name">Aisle 7 Bulk</div>
+                      <div class="folder-stat tabular" data-count-to="68" data-suffix=" items stocked">68 items stocked</div>
+                    </div>
+                  </div>
+                  <div class="folder-card">
+                    <img class="folder-thumb" src="/static/hero_photo_4.webp" loading="lazy" alt="East Legon Branch counter">
+                    <div class="folder-meta">
+                      <div class="folder-name">East Legon Branch</div>
+                      <div class="folder-stat tabular" data-count-to="2" data-suffix=" pending counts">2 pending counts</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="frame-waybill-bar">
+                  <span class="mono frame-wb-id">WB-20261217-A4F1</span>
+                  <span class="frame-wb-route">Main Store → East Legon</span>
+                  <span class="wb-badge">Waiting blind count</span>
+                  <span class="mono tabular frame-wb-val">2,250.00</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="locations" class="split-band scroll-section">
+        <div class="welcome-inner split-row">
+          <div class="split-photo-frame">
+            <img class="split-photo" src="/static/hero_photo_1.webp" loading="lazy" alt="Organized main warehouse shelving and cartons">
+          </div>
+          <div class="split-copy">
+            <h2>Every store, batch, and branch in one ledger</h2>
+            <p>Track warehouse balances, daily branch stock-outs, wastage, and expiry dates with exact decimal valuation.</p>
+            <ul class="split-list">
+              <li>Separate available shelf stock, in-transit deliveries, and branch balances</li>
+              <li>Log daily sales deductions and wastage from any branch phone or desktop</li>
+              <li>Install as a desktop or mobile app with offline draft queueing when network drops</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="transfers" class="split-band band-alt scroll-section">
+        <div class="welcome-inner split-row">
+          <div class="split-copy">
+            <h2>Stock stays held the moment it leaves</h2>
+            <p>Sending items out moves them off your main shelf balance immediately so the same stock cannot be counted or dispatched twice.</p>
+            <ul class="split-list">
+              <li>Automatic balance hold the second a waybill is dispatched</li>
+              <li>A4 and 80mm thermal waybills with scannable QR codes</li>
+              <li>Unique 6-character handoff code printed on every transfer</li>
+            </ul>
+          </div>
+          <div class="split-photo-frame">
+            <img class="split-photo" src="/static/hero_photo_2.webp" loading="lazy" alt="Packed cartons and pallets ready for dispatch">
+          </div>
+        </div>
+      </section>
+
+      <section id="receiving" class="split-band scroll-section">
+        <div class="welcome-inner split-row">
+          <div class="split-photo-frame">
+            <img class="split-photo" src="/static/hero_photo_4.webp" loading="lazy" alt="Retail branch counter verifying incoming stock">
+          </div>
+          <div class="split-copy">
+            <h2>Blind count receiving at every branch</h2>
+            <p>Sent quantities stay hidden from branch staff until they physically count incoming cartons and confirm the 6-character waybill code.</p>
+            <ul class="split-list">
+              <li>Zero sent-quantity hints on branch screens</li>
+              <li>Instant shortage alerts when physical counts do not match</li>
+              <li>Owner chooses write-off shrinkage loss or mandatory blind recount</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="numbers-band scroll-section" aria-label="STOW by the numbers">
+        <div class="welcome-inner">
+          <div class="numbers-grid">
+            <div class="big-num-item">
+              <div class="big-num-val tabular">PWA</div>
+              <div class="big-num-label">Installable with offline draft queue</div>
+            </div>
+            <div class="big-num-item">
+              <div class="big-num-val tabular" data-count-to="6" data-suffix="-Char">6-Char</div>
+              <div class="big-num-label">Waybill handoff code + QR</div>
+            </div>
+            <div class="big-num-item">
+              <div class="big-num-val tabular" data-count-to="0">0</div>
+              <div class="big-num-label">Limits on items or branches</div>
+            </div>
+            <div class="big-num-item">
+              <div class="big-num-val tabular" data-count-to="2" data-suffix=" min">2 min</div>
+              <div class="big-num-label">To set up your store</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="closing-strip scroll-section">
+        <div class="welcome-inner closing-row">
+          <div class="closing-copy">
+            <h2>Empty workspace. Ready in two minutes.</h2>
+            <p>Starts completely empty. Set up your main store, add branches, and install STOW on desktop or phone.</p>
+          </div>
+          <div class="closing-actions">
+            <a href="/setup" class="btn btn-primary btn-lg">Create owner account</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="welcome-footer">
+      <div class="welcome-inner welcome-footer-row">
+        <span class="welcome-footer-brand">
+          <img src="/static/salcom_mark.svg" width="18" height="18" alt="">
+          <span>STOW</span>
+          <span class="muted">by SALCOM</span>
+        </span>
+        <nav class="welcome-footer-links" aria-label="Legal">
+          <a href="/privacy" class="nav-link">Privacy</a>
+          <a href="/terms" class="nav-link">Terms</a>
+          <span class="muted">Installable Web App</span>
+        </nav>
+      </div>
+    </footer>
+  </div>
+
+  <div id="ios-install-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ios-install-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="ios-install-title">Install STOW on your device</h2>
+        <button id="btn-close-ios-install" type="button" class="btn-icon" aria-label="Close dialog">&times;</button>
+      </div>
+      <div class="modal-body form-stack">
+        <p class="muted">Install STOW to your desktop dock or phone home screen for one-tap access and offline draft saving.</p>
+        <div class="notice-box">
+          <strong>iPhone / iPad (Safari):</strong> Tap the <strong>Share</strong> button at the bottom of Safari, then select <strong>Add to Home Screen</strong>.
+        </div>
+        <div class="notice-box">
+          <strong>Desktop (Chrome / Edge):</strong> Click the install icon in the right side of your browser address bar, then click <strong>Install</strong>.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

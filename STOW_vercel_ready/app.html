@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111827">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="STOW">
+  <title>Workspace — STOW by SALCOM</title>
+  <link rel="icon" type="image/svg+xml" href="/static/stow_icon.svg">
+  <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <script src="/static/theme.js"></script>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body data-page="app">
+  <div id="app-root" class="app-shell" data-role="" data-csrf="" data-default-view="overview">
+    <aside class="rail" aria-label="Workspace navigation">
+      <div>
+        <div class="rail-header">
+          <a href="/app" class="brand-lockup">
+            <img src="/static/stow_icon.svg" width="26" height="26" alt="">
+            <span class="brand-stack">
+              <span class="brand-mark">STOW</span>
+              <span class="brand-sub">by SALCOM</span>
+            </span>
+          </a>
+          <div id="biz-name" class="biz-name">Loading...</div>
+        </div>
+        <nav class="rail-nav">
+          <button type="button" class="nav-item active" data-nav="overview">Overview</button>
+          <button type="button" class="nav-item" data-nav="stock">Stock</button>
+          <button type="button" class="nav-item" data-nav="transfers">Transfers</button>
+          <button type="button" class="nav-item" data-nav="movements">Movements</button>
+          <button type="button" class="nav-item" data-nav="locations">Locations</button>
+          <button type="button" class="nav-item" data-nav="discrepancies">Discrepancies</button>
+          <button type="button" class="nav-item" data-nav="drafts">
+            <span>Offline Drafts</span>
+            <span id="nav-drafts-count" class="nav-count hidden mono tabular">0</span>
+          </button>
+          <button type="button" class="nav-item owner-only hidden" data-nav="team">Team</button>
+          <button type="button" class="nav-item owner-only hidden" data-nav="activity">Activity</button>
+        </nav>
+      </div>
+      <div class="rail-footer">
+        <div class="user-card">
+          <div id="user-name" class="user-name"></div>
+          <div id="user-role" class="user-role"></div>
+        </div>
+        <div class="rail-theme-wrap">
+          <span class="rail-theme-label">Appearance</span>
+          <div class="theme-switcher theme-switcher-full" role="group" aria-label="Color theme">
+            <button type="button" class="theme-seg-btn active" data-theme-set="system" aria-pressed="true">System</button>
+            <button type="button" class="theme-seg-btn" data-theme-set="light" aria-pressed="false">Light</button>
+            <button type="button" class="theme-seg-btn" data-theme-set="dark" aria-pressed="false">Dark</button>
+          </div>
+        </div>
+        <div class="rail-footer-actions">
+          <button type="button" class="btn btn-secondary btn-sm btn-full btn-install-pwa hidden">Install STOW app</button>
+          <button id="btn-change-password" type="button" class="btn btn-secondary btn-sm btn-full">Change password</button>
+          <button id="btn-logout" type="button" class="btn btn-secondary btn-sm btn-full">Sign out</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <div id="offline-banner" class="offline-banner hidden" role="status">
+        <span>You are offline. Live writes are paused — save Stock-In or Physical Count entries to your local Draft Queue and sync when internet returns.</span>
+        <button type="button" class="btn btn-secondary btn-sm" data-goto="drafts">Open drafts</button>
+      </div>
+
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="btn-mobile-nav" type="button" class="btn-icon" aria-label="Toggle navigation">&#9776;</button>
+          <h1 id="page-title">Overview</h1>
+        </div>
+        <div class="toolbar-actions">
+          <button id="btn-open-stock-out" type="button" class="btn btn-secondary btn-sm">Stock-out</button>
+          <button id="btn-open-stock-in" type="button" class="btn btn-secondary btn-sm staff-only hidden">Stock-in</button>
+          <button id="btn-open-transfer" type="button" class="btn btn-primary btn-sm staff-only hidden">New transfer</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <section id="view-overview" class="view-section">
+          <div id="overview-onboarding" class="panel panel-pad hidden"></div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">Available stock value (GHS)</div>
+              <div id="kpi-available" class="kpi-value mono tabular">0.00</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">In-transit value (GHS)</div>
+              <div id="kpi-transit" class="kpi-value mono tabular">0.00</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Pending transfers</div>
+              <div id="kpi-pending" class="kpi-value mono tabular">0</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">Open discrepancies</div>
+              <div id="kpi-variances" class="kpi-value mono tabular">0</div>
+            </div>
+          </div>
+
+          <div id="overview-secondary-strip" class="secondary-strip hidden"></div>
+
+          <div id="overview-capital-bar" class="panel panel-pad"></div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Recent transfers</h2>
+              <button type="button" class="btn-link" data-goto="transfers">View all</button>
+            </div>
+            <div id="overview-transfers"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Low stock &amp; expiry alerts</h2>
+              <button type="button" class="btn-link" data-goto="stock">Manage stock</button>
+            </div>
+            <div id="overview-lowstock"></div>
+          </div>
+        </section>
+
+        <section id="view-stock" class="view-section hidden">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <input id="stock-search" class="input search-input" type="search" placeholder="Search by SKU, item name, or batch...">
+              <div id="stock-filter-bar" class="seg-group" role="group" aria-label="Stock filter">
+                <button type="button" class="seg-btn active" data-stock-filter="all">All</button>
+                <button type="button" class="seg-btn" data-stock-filter="low">Low stock</button>
+                <button type="button" class="seg-btn" data-stock-filter="expiring">Expiring soon</button>
+              </div>
+            </div>
+            <div class="toolbar-actions staff-only hidden">
+              <button id="btn-open-item" type="button" class="btn btn-primary btn-sm">Add item</button>
+              <button id="btn-open-import" type="button" class="btn btn-secondary btn-sm">Import CSV</button>
+              <button id="btn-export-csv" type="button" class="btn btn-secondary btn-sm">Export CSV</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div id="stock-table-wrap"></div>
+          </div>
+        </section>
+
+        <section id="view-transfers" class="view-section hidden">
+          <div class="toolbar">
+            <div class="toolbar-left">
+              <input id="transfers-search" class="input search-input" type="search" placeholder="Search waybill, route, or driver...">
+              <div id="transfers-filter-bar" class="seg-group" role="group" aria-label="Transfer status filter">
+                <button type="button" class="seg-btn active" data-tr-filter="all">All</button>
+                <button type="button" class="seg-btn" data-tr-filter="dispatched">In transit</button>
+                <button type="button" class="seg-btn" data-tr-filter="verified">Verified</button>
+                <button type="button" class="seg-btn" data-tr-filter="disputed">Discrepancy</button>
+              </div>
+            </div>
+          </div>
+          <div class="split-layout drawer-closed">
+            <div class="panel">
+              <div class="panel-head">
+                <h2>Transfers &amp; Receiving</h2>
+                <span id="transfers-count-label" class="muted text-sm tabular"></span>
+              </div>
+              <div id="transfers-table-wrap"></div>
+            </div>
+            <aside id="transfer-drawer" class="panel hidden" aria-label="Transfer details">
+              <div class="panel-head">
+                <div>
+                  <h2 id="drawer-waybill" class="mono"></h2>
+                  <div id="drawer-route" class="muted text-sm"></div>
+                </div>
+                <button id="btn-close-drawer" type="button" class="btn-icon" aria-label="Close drawer">&times;</button>
+              </div>
+              <div id="drawer-content" class="drawer-body"></div>
+            </aside>
+          </div>
+        </section>
+
+        <section id="view-movements" class="view-section hidden">
+          <div class="toolbar">
+            <div id="movements-filter-bar" class="seg-group" role="group" aria-label="Movement type filter">
+              <button type="button" class="seg-btn active" data-mv-filter="">All</button>
+              <button type="button" class="seg-btn" data-mv-filter="stock_in">Stock-In</button>
+              <button type="button" class="seg-btn" data-mv-filter="stock_out">Stock-Out</button>
+              <button type="button" class="seg-btn" data-mv-filter="wastage">Wastage</button>
+              <button type="button" class="seg-btn" data-mv-filter="write_off_loss">Write-off</button>
+            </div>
+            <div class="toolbar-actions">
+              <button id="btn-movements-stock-out" type="button" class="btn btn-primary btn-sm">Record stock-out / wastage</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Stock movement ledger</h2>
+              <span class="muted text-sm">Inbound receipts, daily sales deductions, wastage, and loss write-offs</span>
+            </div>
+            <div id="movements-table-wrap"></div>
+          </div>
+        </section>
+
+        <section id="view-locations" class="view-section hidden">
+          <div class="toolbar">
+            <span class="muted text-sm">Main store and branch inventory summary</span>
+            <div class="toolbar-actions owner-only hidden">
+              <button id="btn-open-location" type="button" class="btn btn-primary btn-sm">Add location</button>
+            </div>
+          </div>
+          <div id="locations-grid" class="card-grid"></div>
+        </section>
+
+        <section id="view-discrepancies" class="view-section hidden">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Transfer discrepancies</h2>
+              <span class="muted text-sm">Owner chooses write-off shrinkage loss or mandatory blind recount</span>
+            </div>
+            <div id="variances-table-wrap"></div>
+          </div>
+        </section>
+
+        <section id="view-drafts" class="view-section hidden">
+          <div class="toolbar">
+            <span class="muted text-sm">Local entries queued on this device while offline. Sync sends them securely to the live ledger.</span>
+            <div class="toolbar-actions">
+              <button id="btn-sync-all-drafts" type="button" class="btn btn-primary btn-sm">Sync all drafts</button>
+            </div>
+          </div>
+          <div id="drafts-error" class="form-error hidden" role="alert"></div>
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Offline Draft Queue</h2>
+              <span id="drafts-net-status" class="muted text-sm"></span>
+            </div>
+            <div id="drafts-table-wrap"></div>
+          </div>
+        </section>
+
+        <section id="view-team" class="view-section hidden">
+          <div class="toolbar">
+            <span class="muted text-sm">Authorized staff accounts</span>
+            <div class="toolbar-actions owner-only hidden">
+              <button id="btn-open-user" type="button" class="btn btn-primary btn-sm">Add team member</button>
+            </div>
+          </div>
+          <div id="team-error" class="form-error hidden" role="alert"></div>
+          <div class="panel">
+            <div id="team-table-wrap"></div>
+          </div>
+        </section>
+
+        <section id="view-activity" class="view-section hidden">
+          <div class="panel">
+            <div class="panel-head">
+              <h2>Audit log</h2>
+              <span id="audit-integrity-label" class="mono text-sm muted">Verifying...</span>
+            </div>
+            <div id="activity-table-wrap"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <nav id="mobile-bottom-nav" class="mobile-bottom-nav" aria-label="Mobile quick navigation">
+      <button type="button" class="mnav-btn" data-mnav="transfers">
+        <span class="mnav-label">Receive</span>
+      </button>
+      <button type="button" class="mnav-btn" data-mnav="stock">
+        <span class="mnav-label">Stock</span>
+      </button>
+      <button type="button" class="mnav-btn" id="mnav-stock-out">
+        <span class="mnav-label">Stock-Out</span>
+      </button>
+      <button type="button" class="mnav-btn" data-mnav="drafts">
+        <span class="mnav-label">Drafts</span>
+        <span id="mnav-drafts-badge" class="nav-count hidden mono tabular">0</span>
+      </button>
+      <button type="button" class="mnav-btn" id="mnav-more">
+        <span class="mnav-label">Menu</span>
+      </button>
+    </nav>
+  </div>
+
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="modal-title"></h2>
+        <button id="btn-close-modal" type="button" class="btn-icon" aria-label="Close dialog">&times;</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="ios-install-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="ios-install-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="ios-install-title">Install STOW on your device</h2>
+        <button id="btn-close-ios-install" type="button" class="btn-icon" aria-label="Close dialog">&times;</button>
+      </div>
+      <div class="modal-body form-stack">
+        <p class="muted">Install STOW to your desktop dock or phone home screen for one-tap access and offline draft saving.</p>
+        <div class="notice-box">
+          <strong>iPhone / iPad (Safari):</strong> Tap the <strong>Share</strong> button at the bottom of Safari, then select <strong>Add to Home Screen</strong>.
+        </div>
+        <div class="notice-box">
+          <strong>Desktop (Chrome / Edge):</strong> Click the install icon in the browser address bar, then click <strong>Install</strong>.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
