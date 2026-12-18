@@ -3,7 +3,7 @@
 from alembic import op
 import sqlalchemy as sa
 
-revision = "0004_decimal_storage_and_idempotency"
+revision = "0004_decimal_idem"
 down_revision = "0003_v2_stockout_reconciliation"
 branch_labels = None
 depends_on = None
