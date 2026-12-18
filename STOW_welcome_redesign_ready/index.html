@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#F6F7F9">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="STOW">
+  <meta name="description" content="STOW helps shops, pharmacies, mini-marts, restaurants and distributors keep stock movements accountable across locations.">
+  <title>STOW — Stock, clearly accounted for</title>
+  <link rel="icon" type="image/svg+xml" href="/static/stow_icon.svg">
+  <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <script src="/static/theme.js"></script>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body data-page="welcome">
+  <div class="welcome-page">
+    <header class="welcome-nav">
+      <div class="welcome-inner welcome-nav-row">
+        <a href="/welcome" class="brand-lockup" aria-label="STOW home">
+          <img src="/static/stow_icon_light.svg" data-theme-src-light="/static/stow_icon_light.svg" data-theme-src-dark="/static/stow_icon.svg" width="32" height="32" alt="">
+          <span class="brand-mark">STOW</span>
+        </a>
+        <button type="button" class="theme-icon-btn" data-theme-cycle data-theme-icon-state="light" aria-label="Switch to dark appearance" title="Switch to dark appearance">
+          <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></svg>
+          <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 13.1A8.8 8.8 0 0 1 10.9 3.1 8.9 8.9 0 1 0 20.9 13.1Z"></path></svg>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="ref-hero scroll-section is-visible">
+        <img class="hero-bg-photo" src="/static/hero_photo_1.jpg" alt="" aria-hidden="true">
+        <div class="hero-bg-veil" aria-hidden="true"></div>
+        <div class="welcome-inner hero-foreground">
+          <div class="hero-center">
+            <p class="hero-eyebrow">Stock control for teams that move products</p>
+            <div id="hero-rotator" class="hero-rotator">
+              <h1 id="hero-motion-title" class="ref-hero-title">Every stock movement. Clearly accounted for.</h1>
+              <p id="hero-motion-detail" class="hero-motion-detail">See what is available, what is in transit and what has been verified at every location.</p>
+            </div>
+            <div class="ref-cta-row">
+              <a href="/setup" class="btn btn-primary btn-lg">Create workspace</a>
+              <a href="/login" class="btn btn-secondary btn-lg">Sign in</a>
+            </div>
+            <a class="hero-install-link" href="/install">Using a phone? Learn how to add STOW to your home screen <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </section>
+
+      <section id="audience" class="audience-band scroll-section">
+        <div class="welcome-inner">
+          <div class="section-intro">
+            <p class="section-kicker">Who STOW is for</p>
+            <h2 class="band-heading">Made for people who are responsible for stock.</h2>
+            <p class="band-sub">From a single shop to a business with several locations, STOW helps teams keep track of what comes in, what goes out and what is left.</p>
+          </div>
+          <div class="audience-grid">
+            <article class="audience-card scroll-section">
+              <div class="audience-card-photo"><img src="/static/hero_photo_4.jpg" loading="lazy" alt="Retail shop owner serving customers beside stocked shelves"></div>
+              <div class="audience-card-copy"><h3>Shop owners</h3><p>For owners and shop managers who need a clear view of what's on the shelf, in storage and moving between outlets.</p></div>
+            </article>
+            <article class="audience-card scroll-section">
+              <div class="audience-card-photo"><img src="/static/audience_pharmacy.jpg" loading="lazy" alt="Pharmacy shelves and medicine storage"></div>
+              <div class="audience-card-copy"><h3>Pharmacies</h3><p>For pharmacy teams keeping medicine quantities, batches, expiry dates and replenishment visible.</p></div>
+            </article>
+            <article class="audience-card scroll-section">
+              <div class="audience-card-photo"><img src="/static/audience_minimart.jpg" loading="lazy" alt="Mini-mart aisles with stocked grocery shelves"></div>
+              <div class="audience-card-copy"><h3>Mini-marts</h3><p>For operators balancing fast-moving goods, frequent restocking and many product lines across one or more outlets.</p></div>
+            </article>
+            <article class="audience-card scroll-section">
+              <div class="audience-card-photo"><img src="/static/audience_restaurant.jpg" loading="lazy" alt="Restaurant kitchen team working beside food preparation stations"></div>
+              <div class="audience-card-copy"><h3>Restaurants and kitchens</h3><p>For managers tracking ingredients, supplies, daily usage and wastage from receiving through service.</p></div>
+            </article>
+            <article class="audience-card scroll-section">
+              <div class="audience-card-photo"><img src="/static/hero_photo_1.jpg" loading="lazy" alt="Organised wholesale warehouse with bulk stock on shelves"></div>
+              <div class="audience-card-copy"><h3>Wholesale distributors</h3><p>For teams handling bulk stock, dispatches and branch handoffs that need to be verified by physical count.</p></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="workspace" class="showcase-band scroll-section">
+        <div class="welcome-inner">
+          <div class="section-intro">
+            <p class="section-kicker">Inside STOW</p>
+            <h2 class="band-heading">One clear workspace for stock and every movement.</h2>
+            <p class="band-sub">See available stock, active transfers, pending counts and branch activity without digging through spreadsheets.</p>
+          </div>
+
+          <div class="app-frame" aria-label="STOW workspace preview">
+            <div class="app-frame-bar">
+              <span class="app-frame-title">Main Store and Branches</span>
+              <span class="mono app-frame-cur">Live Cloud Ledger</span>
+            </div>
+            <div class="app-frame-body">
+              <aside class="app-frame-rail" aria-hidden="true">
+                <div class="app-frame-nav-item">Overview</div>
+                <div class="app-frame-nav-item active">Stock</div>
+                <div class="app-frame-nav-item">Transfers</div>
+                <div class="app-frame-nav-item">Movements</div>
+                <div class="app-frame-nav-item">Branches</div>
+                <div class="app-frame-nav-item">Audit</div>
+              </aside>
+              <div class="app-frame-main">
+                <div class="frame-kpi-row">
+                  <div class="frame-kpi-card"><div class="frame-kpi-label">Stock Value (GHS)</div><div class="frame-kpi-val mono tabular" data-count-to="148420">148,420</div></div>
+                  <div class="frame-kpi-card"><div class="frame-kpi-label">In Transit</div><div class="frame-kpi-val mono tabular" data-count-to="15" data-suffix=" units">15 units</div></div>
+                  <div class="frame-kpi-card"><div class="frame-kpi-label">Pending Counts</div><div class="frame-kpi-val tabular" data-count-to="2" data-suffix=" branches">2 branches</div></div>
+                </div>
+                <div class="folder-grid">
+                  <div class="folder-card"><img class="folder-thumb" src="/static/hero_photo_1.jpg" loading="lazy" alt="Main Store shelving"><div class="folder-meta"><div class="folder-name">Main Store</div><div class="folder-stat tabular" data-count-to="142" data-suffix=" items stored">142 items stored</div></div></div>
+                  <div class="folder-card"><img class="folder-thumb" src="/static/hero_photo_2.jpg" loading="lazy" alt="Dispatch Bay cartons"><div class="folder-meta"><div class="folder-name">Dispatch Bay</div><div class="folder-stat tabular" data-count-to="45" data-suffix=" units in transit">45 units in transit</div></div></div>
+                  <div class="folder-card"><img class="folder-thumb" src="/static/hero_photo_3.jpg" loading="lazy" alt="Aisle 7 bulk storage"><div class="folder-meta"><div class="folder-name">Aisle 7 Bulk</div><div class="folder-stat tabular" data-count-to="86" data-suffix=" items stored">86 items stored</div></div></div>
+                  <div class="folder-card"><img class="folder-thumb" src="/static/hero_photo_4.jpg" loading="lazy" alt="East Legon Branch counter"><div class="folder-meta"><div class="folder-name">East Legon Branch</div><div class="folder-stat tabular" data-count-to="12" data-suffix=" pending counts">12 pending counts</div></div></div>
+                </div>
+                <div class="frame-waybill-bar"><div><div class="frame-wb-id mono">WAYBILL · STW-8K2M4Q</div><div class="frame-wb-route">Main Store → East Legon Branch</div></div><span class="wb-badge">Awaiting physical count</span><span class="mono tabular frame-wb-val">2,250.00</span></div>
+              </div>
+            </div>
+          </div>
+          <p class="preview-caption">A preview of the workspace. Your business starts with an empty ledger and your own locations and products.</p>
+        </div>
+      </section>
+
+      <section class="closing-strip scroll-section">
+        <div class="welcome-inner closing-row">
+          <div class="closing-copy">
+            <h2>Empty workspace. Ready in two minutes.</h2>
+            <p>Set up your main store, add your products and invite the people who help manage stock.</p>
+          </div>
+          <div class="closing-actions">
+            <a href="/setup" class="btn btn-primary btn-lg">Create owner account</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="welcome-footer">
+      <div class="welcome-inner welcome-footer-row">
+        <span class="welcome-footer-brand">STOW by SALCOM</span>
+        <nav class="welcome-footer-links" aria-label="Footer links">
+          <a href="/install" class="nav-link">Install on phone</a>
+          <a href="/privacy" class="nav-link">Privacy</a>
+          <a href="/terms" class="nav-link">Terms</a>
+        </nav>
+      </div>
+    </footer>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

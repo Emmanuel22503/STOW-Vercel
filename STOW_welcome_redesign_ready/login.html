@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0F172A">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="STOW">
+  <title>Sign In — STOW</title>
+  <link rel="icon" type="image/svg+xml" href="/static/stow_icon.svg">
+  <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <script src="/static/theme.js"></script>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body data-page="login">
+  <main class="auth-wrap">
+    <section class="auth-card">
+      <div class="auth-head">
+        <a href="/" class="brand-lockup">
+          <img src="/static/stow_icon_light.svg" data-theme-src-light="/static/stow_icon_light.svg" data-theme-src-dark="/static/stow_icon.svg" width="30" height="30" alt="">
+          <span class="brand-mark">STOW</span>
+        </a>
+        <h1>Sign in to STOW</h1>
+        <p class="muted">Enter your username or email and password.</p>
+      </div>
+
+      <form id="login-form" class="form-stack">
+        <div class="field">
+          <label for="login-user">Username or email</label>
+          <input id="login-user" type="text" required autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="e.g. kwame or owner@company.com">
+        </div>
+        <div class="field">
+          <label for="login-pin">Password</label>
+          <div class="password-wrap">
+            <input id="login-pin" type="password" required autocomplete="current-password">
+            <button type="button" class="password-toggle" data-toggle-target="login-pin" aria-label="Show password" aria-pressed="false">Show</button>
+          </div>
+        </div>
+        <div id="login-error" class="form-error hidden" role="alert"></div>
+        <button id="btn-login-submit" type="submit" class="btn btn-primary btn-full btn-touch">Sign in</button>
+      </form>
+
+      <div id="login-setup-hint" class="notice-box hidden">
+        First time here? <a href="/setup" class="nav-link">Complete workspace setup</a>
+      </div>
+
+      <p class="auth-status-note">
+        Forgot your password? Ask your business owner to reset it in <strong>Team</strong>.
+      </p>
+
+      <div class="auth-theme-row">
+        <span class="text-sm muted">Appearance</span>
+        <div class="theme-switcher" role="group" aria-label="Color theme">
+          <button type="button" class="theme-seg-btn active" data-theme-set="system" aria-pressed="true">System</button>
+          <button type="button" class="theme-seg-btn" data-theme-set="light" aria-pressed="false">Light</button>
+          <button type="button" class="theme-seg-btn" data-theme-set="dark" aria-pressed="false">Dark</button>
+        </div>
+      </div>
+
+      <div class="quiet-footer quiet-footer-row">
+        <a href="/" class="nav-link">Back to home</a>
+        <span class="quiet-footer-brand">STOW by SALCOM</span>
+        <span><a href="/privacy" class="nav-link">Privacy</a> · <a href="/terms" class="nav-link">Terms</a></span>
+      </div>
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>

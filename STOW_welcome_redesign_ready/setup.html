@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0F172A">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="STOW">
+  <title>First-Run Setup — STOW</title>
+  <link rel="icon" type="image/svg+xml" href="/static/stow_icon.svg">
+  <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <script src="/static/theme.js"></script>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body data-page="setup">
+  <main class="auth-wrap">
+    <section class="auth-card auth-card-wide">
+      <div class="auth-head">
+        <a href="/" class="brand-lockup">
+          <img src="/static/stow_icon_light.svg" data-theme-src-light="/static/stow_icon_light.svg" data-theme-src-dark="/static/stow_icon.svg" width="30" height="30" alt="">
+          <span class="brand-mark">STOW</span>
+        </a>
+        <h1>Set up your STOW workspace</h1>
+        <p class="muted">Create your business main store and owner account. You will be signed in automatically.</p>
+      </div>
+
+      <form id="setup-form" class="form-stack">
+        <div class="field-row">
+          <div class="field">
+            <label for="setup-biz">Business name</label>
+            <input id="setup-biz" type="text" required placeholder="e.g. Salcom Trading Ltd">
+          </div>
+          <div class="field">
+            <label for="setup-store">Main store name</label>
+            <input id="setup-store" type="text" required placeholder="e.g. Main Warehouse">
+          </div>
+        </div>
+        <div class="field">
+          <label for="setup-addr">Main store address (optional)</label>
+          <input id="setup-addr" type="text" placeholder="Street, city">
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="setup-owner">Owner full name</label>
+            <input id="setup-owner" type="text" required placeholder="e.g. Kwame Mensah">
+          </div>
+          <div class="field">
+            <label for="setup-user">Owner username</label>
+            <input id="setup-user" type="text" required autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="No spaces, e.g. kwame">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="setup-email">Email (optional)</label>
+            <input id="setup-email" type="email" autocomplete="email" placeholder="owner@company.com">
+          </div>
+          <div class="field">
+            <label for="setup-phone">Phone (optional)</label>
+            <input id="setup-phone" type="tel" autocomplete="tel" placeholder="+233...">
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="setup-pin">Owner password (min 8 chars)</label>
+            <div class="password-wrap">
+              <input id="setup-pin" type="password" minlength="8" required autocomplete="new-password">
+              <button type="button" class="password-toggle" data-toggle-target="setup-pin" aria-label="Show password" aria-pressed="false">Show</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="setup-pin-confirm">Confirm password</label>
+            <div class="password-wrap">
+              <input id="setup-pin-confirm" type="password" minlength="8" required autocomplete="new-password">
+              <button type="button" class="password-toggle" data-toggle-target="setup-pin-confirm" aria-label="Show password" aria-pressed="false">Show</button>
+            </div>
+          </div>
+        </div>
+        <div id="setup-error" class="form-error hidden" role="alert"></div>
+        <button id="btn-setup-submit" type="submit" class="btn btn-primary btn-full btn-touch">Create workspace &amp; sign in</button>
+      </form>
+
+      <div class="auth-theme-row">
+        <span class="text-sm muted">Appearance</span>
+        <div class="theme-switcher" role="group" aria-label="Color theme">
+          <button type="button" class="theme-seg-btn active" data-theme-set="system" aria-pressed="true">System</button>
+          <button type="button" class="theme-seg-btn" data-theme-set="light" aria-pressed="false">Light</button>
+          <button type="button" class="theme-seg-btn" data-theme-set="dark" aria-pressed="false">Dark</button>
+        </div>
+      </div>
+
+      <div class="quiet-footer quiet-footer-row">
+        <span>Already configured? <a href="/login" class="nav-link">Sign in</a></span>
+        <span class="quiet-footer-brand">STOW by SALCOM</span>
+        <a href="/" class="nav-link">Home</a>
+      </div>
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>
