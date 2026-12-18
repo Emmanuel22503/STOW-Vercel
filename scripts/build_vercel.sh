@@ -7,7 +7,7 @@ mkdir -p "$OUT_DIR/static"
 
 # Copy ONLY public frontend HTML pages and static assets into public/.
 # Backend source, Alembic migrations, tests, and local databases are NEVER served statically.
-for page in index.html setup.html login.html app.html waybill.html privacy.html terms.html; do
+for page in index.html install.html setup.html login.html app.html waybill.html privacy.html terms.html; do
   if [ -f "$page" ]; then
     cp "$page" "$OUT_DIR/$page"
   fi

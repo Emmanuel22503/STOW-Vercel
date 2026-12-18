@@ -3,9 +3,9 @@
 ## Scope & Preserved Architecture Decisions
 All confirmed business rules and architectural decisions were strictly preserved:
 - **Business structure:** Single business with multiple locations (no multi-tenant isolation layer).
-- **Offline functionality:** Installable PWA (`manifest.webmanifest` + `/sw.js` static shell cache); all transactional `/api/*` operations strictly require internet connectivity.
+- **Offline functionality:** Installable PWA with browser-local offline draft capture for Stock-In, Stock-Out, and Blind Physical Count. Live `/api/*` transactions remain server-authoritative and require connectivity; drafts are manually synchronized when online.
 - **Inventory valuation:** Per-item, per-location weighted-average cost with origin cost snapshotting on transfer dispatch.
-- **Discrepancy resolution:** Owner-only authorization (`overridden` state) without automatic stock reconciliation.
+- **Discrepancy resolution:** Owner-only Write-off Shrinkage Loss or Require Blind Recount. Both actions explicitly reconcile the relevant transfer quantities and write audit events.
 - **Production database:** PostgreSQL with Alembic migrations (SQLite retained for local dev/testing only).
 
 ---
@@ -42,6 +42,19 @@ All confirmed business rules and architectural decisions were strictly preserved
 ### Low (No Business-Rule Changes Performed)
 | # | Observation | Status |
 |---|---|---|
-| L1 | `index.html` marketing copy mentions "Works offline locally" and "6-Digit Waybill handoff code" while confirmed architecture is "Installable PWA; transactional operations require internet" and backend issues higher-entropy URL-safe handoff codes. | Preserved original landing copy; flagged for owner wording review. |
-| L2 | `privacy.html` references "Continue with Google", which is not implemented in the backend. | Preserved original legal text; documented under known limitations. |
-| L3 | Owner variance override intentionally does not auto-adjust inventory balances (per `docs/DECISIONS.md`). | Strictly preserved; requires explicit business-rule approval before introducing stock reconciliation adjustments. |
+| L1 | Offline draft capture is device/browser-local and requires the user to open Offline Drafts to synchronize. It is not full offline transactional operation. | Landing copy and architecture documentation clarified; storage failures are surfaced to the user. |
+| L2 | Offline retries could previously double-apply Stock-In or Stock-Out if the server committed but the response was lost. | Stable draft IDs are sent as idempotency keys and persisted with a unique stock-movement index; transfer receipts persist the key on the transfer. |
+| L3 | PostgreSQL monetary fields were migrated to NUMERIC but ORM models still declared Float, and several quantity fields remained Float. | ORM models and additive migration `0004_decimal_storage_and_idempotency` now align quantities and monetary fields with NUMERIC precision. |
+| L4 | Item search query was sent by the frontend but ignored by the backend; onboarding expected a differently named transfer flag. | Backend filters item name/SKU/category and frontend uses the API `has_transfers` field. |
+
+
+## Welcome Page and Mobile Experience Refresh
+The approved public-page refresh is implemented in the corrected source package:
+- The welcome header now contains only the STOW mark/name and an icon-only sun/moon theme toggle. The hero no longer repeats the STOW logo/name or repeats account actions in the header.
+- The landing page is responsive across desktop and phone widths and retains the existing audience photographs, with short descriptions written for shop owners, pharmacy teams, mini-mart operators, restaurant/kitchen managers, and wholesale distributors.
+- The long explanatory sections beneath the workspace preview have been removed. The closing message remains “Empty workspace. Ready in two minutes.” and “STOW by SALCOM” is placed in the footer.
+- `/install` is a dedicated mobile web-app guide. It explains browser-based home-screen installation and provides a native install prompt only when the browser exposes one; no app-store listing or separate native application is implied.
+- The theme preference remains shared across welcome, sign-in, setup, legal pages, and the workspace. The public closing CTA now follows the selected theme instead of remaining dark in light mode.
+- A first-run workspace walkthrough explains Overview (where available), Stock, Transfers, Movements, and Offline Drafts. It has Back, Next, Finish, and Skip controls and stores its completion state per signed-in user in the current browser.
+
+Validation after this refresh: JavaScript syntax checks, Python compilation, JSON validation, and the 30-test local suite pass. A local Chromium visual pass could not be completed because browser navigation to the local preview was blocked by the execution environment; the page should still be visually checked on a phone and desktop after Vercel preview deployment.

@@ -1,10 +1,19 @@
-const CACHE_NAME = "stow-shell-v1";
+const CACHE_NAME = "stow-shell-v6";
 const STATIC_SHELL = [
   "/",
+  "/install",
+  "/static/theme.js",
   "/static/style.css",
   "/static/app.js",
+  "/static/qr.js",
   "/static/stow_icon.svg",
-  "/static/manifest.webmanifest"
+  "/static/stow_icon_light.svg",
+  "/static/salcom_mark.svg",
+  "/static/salcom_mark_dark.svg",
+  "/static/manifest.webmanifest",
+  "/static/pwa-192x192.png",
+  "/static/pwa-512x512.png",
+  "/static/apple-touch-icon.png"
 ];
 
 self.addEventListener("install", (event) => {
@@ -26,22 +35,25 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) {
     return;
   }
+
   // Transactional API operations strictly require live internet connectivity.
   if (url.pathname.startsWith("/api/") || url.pathname === "/health") {
     event.respondWith(
       fetch(event.request).catch(() =>
         new Response(
-          JSON.stringify({ detail: "Internet connection is required for this operation." }),
+          JSON.stringify({ detail: "You are offline. Save a local draft and sync when internet returns." }),
           { status: 503, headers: { "Content-Type": "application/json" } }
         )
       )
     );
     return;
   }
+
   if (event.request.method !== "GET") {
     return;
   }
-  // Network-first for HTML pages, cache-first with network fallback for static assets.
+
+  // Cache-first with network fallback for static assets
   if (url.pathname.startsWith("/static/")) {
     event.respondWith(
       caches.match(event.request).then((cached) =>
@@ -53,6 +65,22 @@ self.addEventListener("fetch", (event) => {
           return resp;
         })
       )
+    );
+    return;
+  }
+
+  // Network-first with cache fallback for HTML shell routes so installed PWA opens offline
+  if (event.request.mode === "navigate" || (event.request.headers.get("accept") || "").includes("text/html")) {
+    event.respondWith(
+      fetch(event.request)
+        .then((resp) => {
+          if (resp.ok) {
+            const copy = resp.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
+          return resp;
+        })
+        .catch(() => caches.match(event.request).then((cached) => cached || caches.match("/")))
     );
   }
 });

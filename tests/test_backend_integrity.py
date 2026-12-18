@@ -1,14 +1,14 @@
 import math
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, select
+from sqlalchemy import Numeric, create_engine, select
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
 
 from backend.main import app, finite_number
 from backend.core.database import Base, get_db
 from backend.core.security import hash_password
-from backend.models.entities import User, Location, StockBalance, TransferLine, Transfer, Variance
+from backend.models.entities import User, Location, Item, StockBalance, StockMovement, TransferLine, Transfer, Variance
 
 
 @pytest.fixture
@@ -182,3 +182,93 @@ def test_audit_chain_detects_metadata_tampering(isolated_client):
         db.commit()
     verify = client.get("/api/audit/verify")
     assert verify.json()["valid"] is False
+
+
+def test_item_search_filters_name_sku_and_category(isolated_client):
+    client, _ = isolated_client
+    client.post("/api/setup", json={
+        "business_name": "STOW", "main_store_name": "Main", "owner_name": "Owner",
+        "owner_username": "owner", "owner_pin": "password-123"
+    })
+    token = login(client)
+    headers = {"X-CSRF-Token": token}
+    client.post("/api/items", headers=headers, json={"name": "Orange Juice", "sku": "DRINK-01", "category": "Beverages"})
+    client.post("/api/items", headers=headers, json={"name": "Rice", "sku": "FOOD-01", "category": "Grains"})
+    assert [x["name"] for x in client.get("/api/items?q=orange").json()["items"]] == ["Orange Juice"]
+    assert [x["name"] for x in client.get("/api/items?q=food-01").json()["items"]] == ["Rice"]
+    assert [x["name"] for x in client.get("/api/items?q=beverages").json()["items"]] == ["Orange Juice"]
+
+
+def test_stock_in_offline_draft_retry_is_idempotent(isolated_client):
+    client, Session = isolated_client
+    client.post("/api/setup", json={
+        "business_name": "STOW", "main_store_name": "Main", "owner_name": "Owner",
+        "owner_username": "owner", "owner_pin": "password-123"
+    })
+    token = login(client)
+    headers = {"X-CSRF-Token": token, "Idempotency-Key": "draft_stockin_once_001"}
+    item = client.post("/api/items", headers={"X-CSRF-Token": token}, json={"name": "Test item", "unit_cost_ghs": 2}).json()
+    payload = {"item_id": item["id"], "location_id": 1, "quantity": 5, "unit_cost_ghs": 3}
+    first = client.post("/api/stock-in", headers=headers, json=payload)
+    second = client.post("/api/stock-in", headers=headers, json=payload)
+    assert first.status_code == 200 and second.status_code == 200
+    assert second.json().get("replayed") is True
+    with Session() as db:
+        balance = db.scalar(select(StockBalance).where(StockBalance.item_id == item["id"], StockBalance.location_id == 1))
+        movement_count = len(db.scalars(select(StockMovement).where(StockMovement.idempotency_key == "draft_stockin_once_001")).all())
+        assert balance.quantity == pytest.approx(5)
+        assert movement_count == 1
+
+
+def test_stock_out_offline_draft_retry_is_idempotent(isolated_client):
+    client, Session = isolated_client
+    client.post("/api/setup", json={
+        "business_name": "STOW", "main_store_name": "Main", "owner_name": "Owner",
+        "owner_username": "owner", "owner_pin": "password-123"
+    })
+    token = login(client)
+    headers = {"X-CSRF-Token": token}
+    item = client.post("/api/items", headers=headers, json={"name": "Test item", "unit_cost_ghs": 2, "initial_stock": 10}).json()
+    payload = {"item_id": item["id"], "location_id": 1, "quantity": 2, "movement_type": "stock_out", "note": "Daily sales"}
+    first = client.post("/api/stock-out", headers={**headers, "Idempotency-Key": "draft_stockout_once_001"}, json=payload)
+    second = client.post("/api/stock-out", headers={**headers, "Idempotency-Key": "draft_stockout_once_001"}, json=payload)
+    assert first.status_code == 200 and second.status_code == 200
+    assert second.json().get("replayed") is True
+    with Session() as db:
+        balance = db.scalar(select(StockBalance).where(StockBalance.item_id == item["id"], StockBalance.location_id == 1))
+        assert balance.quantity == pytest.approx(8)
+        assert len(db.scalars(select(StockMovement).where(StockMovement.idempotency_key == "draft_stockout_once_001")).all()) == 1
+
+
+def test_transfer_receive_offline_draft_retry_is_idempotent(isolated_client):
+    client, Session = isolated_client
+    client.post("/api/setup", json={
+        "business_name": "STOW", "main_store_name": "Main", "owner_name": "Owner",
+        "owner_username": "owner", "owner_pin": "password-123"
+    })
+    token = login(client)
+    headers = {"X-CSRF-Token": token}
+    item = client.post("/api/items", headers=headers, json={"name": "Test item", "unit_cost_ghs": 2, "initial_stock": 10}).json()
+    dest = client.post("/api/locations", headers=headers, json={"name": "Branch B"}).json()
+    transfer = client.post("/api/transfers", headers=headers, json={"origin_id": 1, "dest_id": dest["id"], "lines": [{"item_id": item["id"], "qty": 4}]}).json()
+    handoff = client.get(f"/api/transfers/{transfer['id']}").json()["handoff_code"]
+    receive_headers = {**headers, "Idempotency-Key": "draft_receive_once_001"}
+    payload = {"handoff_code": handoff, "counts": {str(item["id"]): 4}}
+    first = client.post(f"/api/transfers/{transfer['id']}/receive", headers=receive_headers, json=payload)
+    second = client.post(f"/api/transfers/{transfer['id']}/receive", headers=receive_headers, json=payload)
+    assert first.status_code == 200 and second.status_code == 200
+    assert second.json().get("replayed") is True
+    with Session() as db:
+        balance = db.scalar(select(StockBalance).where(StockBalance.item_id == item["id"], StockBalance.location_id == dest["id"]))
+        assert balance.quantity == pytest.approx(4)
+
+
+def test_inventory_precision_columns_use_numeric_types():
+    from backend.models.entities import StockMovement
+    assert isinstance(Item.__table__.c.unit_cost_ghs.type, Numeric)
+    assert isinstance(Item.__table__.c.reorder_point.type, Numeric)
+    assert isinstance(StockBalance.__table__.c.quantity.type, Numeric)
+    assert isinstance(StockBalance.__table__.c.average_cost.type, Numeric)
+    assert isinstance(StockMovement.__table__.c.quantity.type, Numeric)
+    assert isinstance(TransferLine.__table__.c.qty_sent.type, Numeric)
+    assert isinstance(TransferLine.__table__.c.dispatched_unit_cost.type, Numeric)

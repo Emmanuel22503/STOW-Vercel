@@ -69,7 +69,22 @@ def test_frontend_pages_static_assets_and_security_headers(isolated_client):
         assert resp.headers.get("x-frame-options") == "DENY"
         assert "content-security-policy" in resp.headers
 
-    for asset in ("/static/style.css", "/static/app.js", "/static/manifest.webmanifest", "/static/stow_icon.svg", "/sw.js"):
+    for asset in (
+        "/static/theme.js",
+        "/static/style.css",
+        "/static/app.js",
+        "/static/qr.js",
+        "/static/manifest.webmanifest",
+        "/static/stow_icon.svg",
+        "/static/stow_icon_light.svg",
+        "/static/salcom_mark.svg",
+        "/static/salcom_mark_dark.svg",
+        "/static/pwa-192x192.png",
+        "/static/pwa-512x512.png",
+        "/static/apple-touch-icon.png",
+        "/static/hero_west_africa.webp",
+        "/sw.js",
+    ):
         resp = client.get(asset)
         assert resp.status_code == 200, f"{asset} failed with {resp.status_code}"
 
@@ -351,7 +366,11 @@ def test_alembic_migrations_upgrade_and_downgrade(tmp_path):
 
     eng = create_engine(f"sqlite:///{db_file}")
     insp = inspect(eng)
+    tables = set(insp.get_table_names())
+    assert "stock_movements" in tables
+    assert "login_attempts" in tables
     assert "received_by" in {c["name"] for c in insp.get_columns("transfers")}
+    assert "resolution_action" in {c["name"] for c in insp.get_columns("variances")}
     uqs = {uq["name"] for uq in insp.get_unique_constraints("transfer_lines") if uq.get("name")}
     idxs = {idx["name"] for idx in insp.get_indexes("transfer_lines") if idx.get("name")}
     assert "uq_transfer_line_item" in (uqs | idxs)
@@ -414,3 +433,394 @@ def test_vercel_build_entrypoint_and_config():
         "https://stow-inventory-preview.vercel.app",
     ]
 
+
+def test_v2_stock_out_wastage_and_movements_ledger(isolated_client):
+    client, _ = isolated_client
+    token = setup_owner(client)
+    headers = {"X-CSRF-Token": token}
+
+    branch_id = client.post("/api/locations", headers=headers, json={"name": "Osu Branch"}).json()["id"]
+    item_id = client.post(
+        "/api/items",
+        headers=headers,
+        json={"sku": "OIL-5L", "name": "Cooking Oil 5L", "unit": "bottle", "unit_cost_ghs": 120.50, "initial_stock": 20},
+    ).json()["id"]
+
+    # Stock-in at branch
+    si = client.post(
+        "/api/stock-in",
+        headers=headers,
+        json={"item_id": item_id, "location_id": branch_id, "quantity": 10, "unit_cost_ghs": 120.50, "note": "Opening branch delivery"},
+    )
+    assert si.status_code == 200
+
+    # Create branch manager assigned to Osu Branch
+    client.post(
+        "/api/users",
+        headers=headers,
+        json={"full_name": "Esi Osu", "username": "esi_osu", "role": "branch_manager", "location_id": branch_id, "pin": "branch-pass-123"},
+    )
+    bm = TestClient(app)
+    bm_token = bm.post("/api/login", json={"identifier": "esi_osu", "password": "branch-pass-123"}).json()["csrf_token"]
+    bm_headers = {"X-CSRF-Token": bm_token}
+
+    # Branch manager cannot deduct from Main Store (location 1)
+    denied = bm.post(
+        "/api/stock-out",
+        headers=bm_headers,
+        json={"item_id": item_id, "location_id": 1, "quantity": 1, "movement_type": "stock_out"},
+    )
+    assert denied.status_code == 403
+
+    # Wastage requires a written reason
+    no_reason = bm.post(
+        "/api/stock-out",
+        headers=bm_headers,
+        json={"item_id": item_id, "location_id": branch_id, "quantity": 1, "movement_type": "wastage", "note": ""},
+    )
+    assert no_reason.status_code == 400
+
+    # Insufficient stock rejected with 409
+    overdraw = bm.post(
+        "/api/stock-out",
+        headers=bm_headers,
+        json={"item_id": item_id, "location_id": branch_id, "quantity": 99, "movement_type": "stock_out"},
+    )
+    assert overdraw.status_code == 409
+
+    # Valid daily stock-out (3) and wastage (1) at assigned branch
+    so = bm.post(
+        "/api/stock-out",
+        headers=bm_headers,
+        json={"item_id": item_id, "location_id": branch_id, "quantity": 3, "movement_type": "stock_out", "note": "Tuesday counter sales"},
+    )
+    assert so.status_code == 200
+    assert so.json()["available_qty"] == pytest.approx(7.0)
+
+    ws = bm.post(
+        "/api/stock-out",
+        headers=bm_headers,
+        json={"item_id": item_id, "location_id": branch_id, "quantity": 1, "movement_type": "wastage", "note": "Leaking seal"},
+    )
+    assert ws.status_code == 200
+    assert ws.json()["available_qty"] == pytest.approx(6.0)
+
+    # Movements ledger reflects all entries cleanly
+    mvs = client.get("/api/movements").json()["movements"]
+    types = [m["movement_type"] for m in mvs]
+    assert "wastage" in types
+    assert "stock_out" in types
+    assert "stock_in" in types
+
+    ov = client.get("/api/overview").json()
+    assert ov["today_stock_out_value_ghs"] == pytest.approx(482.0)
+    assert ov["onboarding"]["has_branch"] is True
+    assert ov["onboarding"]["has_items"] is True
+
+
+def test_v2_batch_expiry_alerts_and_date_validation(isolated_client):
+    from datetime import date, timedelta
+
+    client, _ = isolated_client
+    token = setup_owner(client)
+    headers = {"X-CSRF-Token": token}
+
+    # Invalid date rejected
+    bad = client.post(
+        "/api/items",
+        headers=headers,
+        json={"sku": "BAD-EXP", "name": "Bad Date", "unit_cost_ghs": 10, "expiry_date": "17-12-2026"},
+    )
+    assert bad.status_code == 400
+
+    expired_date = (date.today() - timedelta(days=5)).isoformat()
+    soon_date = (date.today() + timedelta(days=12)).isoformat()
+    safe_date = (date.today() + timedelta(days=180)).isoformat()
+
+    assert client.post("/api/items", headers=headers, json={"sku": "EXP-1", "name": "Expired Syrup", "unit_cost_ghs": 25, "batch_no": "B-OLD", "expiry_date": expired_date}).status_code == 200
+    assert client.post("/api/items", headers=headers, json={"sku": "SOON-1", "name": "Near Expiry Milk", "unit_cost_ghs": 18, "batch_no": "B-SOON", "expiry_date": soon_date}).status_code == 200
+    assert client.post("/api/items", headers=headers, json={"sku": "OK-1", "name": "Fresh Flour", "unit_cost_ghs": 40, "batch_no": "B-OK", "expiry_date": safe_date}).status_code == 200
+
+    items = {i["sku"]: i for i in client.get("/api/items").json()["items"]}
+    assert items["EXP-1"]["expiry_status"] == "expired"
+    assert items["SOON-1"]["expiry_status"] == "expiring_soon"
+    assert items["OK-1"]["expiry_status"] == "ok"
+
+    ov = client.get("/api/overview").json()
+    assert ov["expired_count"] == 1
+    assert ov["expiring_soon_count"] == 1
+
+
+def test_v2_variance_write_off_loss_and_recount_requested_paths(isolated_client):
+    client, Session = isolated_client
+    token = setup_owner(client)
+    headers = {"X-CSRF-Token": token}
+
+    branch_id = client.post("/api/locations", headers=headers, json={"name": "Tema Branch"}).json()["id"]
+    item_a = client.post("/api/items", headers=headers, json={"sku": "ITM-A", "name": "Item A", "unit_cost_ghs": 50, "initial_stock": 20}).json()["id"]
+    item_b = client.post("/api/items", headers=headers, json={"sku": "ITM-B", "name": "Item B", "unit_cost_ghs": 20, "initial_stock": 20}).json()["id"]
+
+    # --- Path A: write_off_loss ---
+    tr1 = client.post(
+        "/api/transfers",
+        headers=headers,
+        json={"origin_id": 1, "dest_id": branch_id, "lines": [{"item_id": item_a, "qty": 10}]},
+    ).json()
+    assert len(tr1["handoff_code"]) == 6
+    assert tr1["handoff_code"].isupper()
+
+    r1 = client.post(
+        f"/api/transfers/{tr1['id']}/receive",
+        headers=headers,
+        json={"handoff_code": tr1["handoff_code"], "counts": {str(item_a): 7}},
+    )
+    assert r1.status_code == 200
+    assert r1.json()["status"] == "disputed"
+
+    var1 = client.get("/api/variances").json()["variances"][0]
+    res1 = client.post(
+        f"/api/variances/{var1['id']}/resolve",
+        headers=headers,
+        json={"action": "write_off_loss", "reason": "3 broken during offload"},
+    )
+    assert res1.status_code == 200
+    assert res1.json()["action"] == "write_off_loss"
+
+    with Session() as db:
+        dest_bal = db.scalar(select(StockBalance).where(StockBalance.location_id == branch_id, StockBalance.item_id == item_a))
+        orig_bal = db.scalar(select(StockBalance).where(StockBalance.location_id == 1, StockBalance.item_id == item_a))
+        assert dest_bal.quantity == pytest.approx(7.0)
+        assert orig_bal.quantity == pytest.approx(10.0)
+
+    writeoffs = client.get("/api/movements?movement_type=write_off_loss").json()["movements"]
+    assert len(writeoffs) == 1
+    assert writeoffs[0]["quantity"] == pytest.approx(3.0)
+    assert writeoffs[0]["total_value_ghs"] == pytest.approx(150.0)
+
+    # --- Path B: recount_requested (with partial match reversal so no double-crediting!) ---
+    tr2 = client.post(
+        "/api/transfers",
+        headers=headers,
+        json={
+            "origin_id": 1,
+            "dest_id": branch_id,
+            "lines": [{"item_id": item_a, "qty": 5}, {"item_id": item_b, "qty": 10}],
+        },
+    ).json()
+    first_code = tr2["handoff_code"]
+
+    # First pass: Item A matches (5 == 5), Item B mismatches (8 != 10)
+    r2 = client.post(
+        f"/api/transfers/{tr2['id']}/receive",
+        headers=headers,
+        json={"handoff_code": first_code, "counts": {str(item_a): 5, str(item_b): 8}},
+    )
+    assert r2.status_code == 200
+    assert r2.json()["status"] == "disputed"
+
+    var2 = next(v for v in client.get("/api/variances").json()["variances"] if v["transfer_id"] == tr2["id"])
+    res2 = client.post(
+        f"/api/variances/{var2['id']}/resolve",
+        headers=headers,
+        json={"action": "recount_requested", "reason": "Recount whole pallet cleanly"},
+    )
+    assert res2.status_code == 200
+    assert res2.json()["action"] == "recount_requested"
+    new_code = res2.json()["new_handoff_code"]
+    assert len(new_code) == 6
+    assert new_code != first_code
+
+    # Confirm Item A's 5 matched units from pass 1 were reversed cleanly (dest still has only 7 from tr1!)
+    with Session() as db:
+        dest_a = db.scalar(select(StockBalance).where(StockBalance.location_id == branch_id, StockBalance.item_id == item_a))
+        orig_a = db.scalar(select(StockBalance).where(StockBalance.location_id == 1, StockBalance.item_id == item_a))
+        assert dest_a.quantity == pytest.approx(7.0)
+        assert orig_a.quantity == pytest.approx(5.0)
+
+    # Old code rejected on recount
+    old_code_try = client.post(
+        f"/api/transfers/{tr2['id']}/receive",
+        headers=headers,
+        json={"handoff_code": first_code, "counts": {str(item_a): 5, str(item_b): 10}},
+    )
+    assert old_code_try.status_code == 403
+
+    # Second pass with new handoff code succeeds cleanly without double-crediting!
+    recount_ok = client.post(
+        f"/api/transfers/{tr2['id']}/receive",
+        headers=headers,
+        json={"handoff_code": new_code, "counts": {str(item_a): 5, str(item_b): 10}},
+    )
+    assert recount_ok.status_code == 200
+    assert recount_ok.json()["status"] == "verified"
+
+    with Session() as db:
+        dest_a_final = db.scalar(select(StockBalance).where(StockBalance.location_id == branch_id, StockBalance.item_id == item_a))
+        dest_b_final = db.scalar(select(StockBalance).where(StockBalance.location_id == branch_id, StockBalance.item_id == item_b))
+        assert dest_a_final.quantity == pytest.approx(12.0)  # 7 from tr1 + 5 from tr2
+        assert dest_b_final.quantity == pytest.approx(10.0)
+
+
+def test_v2_decimal_weighted_average_precision():
+    from decimal import Decimal
+    from backend.services.inventory import compute_line_value, compute_weighted_average_cost
+
+    # Classic IEEE-754 float trap: 0.1 + 0.2 -> exact Decimal("0.30")
+    assert compute_line_value(1, "0.10") + compute_line_value(1, "0.20") == Decimal("0.30")
+    assert compute_weighted_average_cost(3, "0.10", 3, "0.20") == Decimal("0.15")
+
+
+def test_setup_auto_login_and_validation(isolated_client):
+    client, _ = isolated_client
+
+    # Reject mismatched confirm password
+    bad_confirm = client.post(
+        "/api/setup",
+        json={
+            "business_name": "Salcom Trading Ltd",
+            "main_store_name": "Main Store",
+            "owner_name": "Kwame",
+            "owner_username": "kwame",
+            "owner_pin": "SecurePass123!",
+            "owner_pin_confirm": "DifferentPass123!",
+        },
+    )
+    assert bad_confirm.status_code == 400
+
+    # Reject spaces in username
+    bad_user = client.post(
+        "/api/setup",
+        json={
+            "business_name": "Salcom Trading Ltd",
+            "main_store_name": "Main Store",
+            "owner_name": "Kwame",
+            "owner_username": "kwame mensah",
+            "owner_pin": "SecurePass123!",
+            "owner_pin_confirm": "SecurePass123!",
+        },
+    )
+    assert bad_user.status_code == 400
+
+    # Valid setup creates workspace AND signs the owner in automatically
+    ok = client.post(
+        "/api/setup",
+        json={
+            "business_name": "Salcom Trading Ltd",
+            "main_store_name": "Main Store",
+            "owner_name": "Kwame",
+            "owner_username": "kwame",
+            "owner_pin": "SecurePass123!",
+            "owner_pin_confirm": "SecurePass123!",
+        },
+    )
+    assert ok.status_code == 200
+    body = ok.json()
+    assert body["ok"] is True
+    assert body["user"]["username"] == "kwame"
+    assert body["csrf_token"]
+
+    # Immediate /api/me works without a second /api/login step
+    me = client.get("/api/me")
+    assert me.status_code == 200
+    assert me.json()["business_name"] == "Salcom Trading Ltd"
+    assert me.json()["user"]["role"] == "owner"
+
+
+def test_change_own_password_and_csrf_rotation(isolated_client):
+    client, _ = isolated_client
+    csrf = setup_owner(client)
+    headers = {"X-CSRF-Token": csrf}
+
+    # Wrong current password rejected
+    bad = client.post(
+        "/api/auth/change-password",
+        headers=headers,
+        json={"current_password": "WrongPassword99", "new_password": "NewPassword99!", "confirm_password": "NewPassword99!"},
+    )
+    assert bad.status_code == 400
+
+    # Same password rejected
+    same = client.post(
+        "/api/auth/change-password",
+        headers=headers,
+        json={"current_password": "strong-pass-123", "new_password": "strong-pass-123", "confirm_password": "strong-pass-123"},
+    )
+    assert same.status_code == 400
+
+    # Valid password change succeeds and rotates CSRF token
+    ok = client.post(
+        "/api/auth/change-password",
+        headers=headers,
+        json={"current_password": "strong-pass-123", "new_password": "BrandNewPass456!", "confirm_password": "BrandNewPass456!"},
+    )
+    assert ok.status_code == 200
+    new_csrf = ok.json()["csrf_token"]
+    assert new_csrf and new_csrf != csrf
+
+    # Old password fails on login; new password succeeds
+    assert client.post("/api/login", json={"identifier": "owner", "password": "strong-pass-123"}).status_code == 401
+    assert client.post("/api/login", json={"identifier": "owner", "password": "BrandNewPass456!"}).status_code == 200
+
+    # Audit log chain remains valid
+    verify = client.get("/api/audit/verify")
+    assert verify.status_code == 200
+    assert verify.json()["valid"] is True
+
+
+def test_owner_reset_staff_password_clears_lockout(isolated_client):
+    client, _ = isolated_client
+    csrf = setup_owner(client)
+    headers = {"X-CSRF-Token": csrf}
+
+    branch_id = client.post("/api/locations", headers=headers, json={"name": "Tema Branch"}).json()["id"]
+    staff_id = client.post(
+        "/api/users",
+        headers=headers,
+        json={
+            "full_name": "Ama Mensah",
+            "username": "ama",
+            "role": "branch_manager",
+            "location_id": branch_id,
+            "pin": "InitialPass123",
+        },
+    ).json()["id"]
+
+    # Staff cannot call reset-password (403)
+    staff_login = client.post("/api/login", json={"identifier": "ama", "password": "InitialPass123"})
+    assert staff_login.status_code == 200
+    staff_csrf = staff_login.json()["csrf_token"]
+    forbidden = client.post(
+        f"/api/users/{staff_id}/reset-password",
+        headers={"X-CSRF-Token": staff_csrf},
+        json={"new_password": "SelfResetPass123"},
+    )
+    assert forbidden.status_code == 403
+
+    # Trigger rate-limit lockout for ama (10 failures -> 11th returns 429)
+    for _ in range(10):
+        r = client.post("/api/login", json={"identifier": "ama", "password": "wrong-password"})
+        assert r.status_code == 401
+    locked = client.post("/api/login", json={"identifier": "ama", "password": "InitialPass123"})
+    assert locked.status_code == 429
+
+    # Owner signs in and resets Ama's password -> clears lockout immediately
+    owner_login = client.post("/api/login", json={"identifier": "owner", "password": "strong-pass-123"})
+    assert owner_login.status_code == 200
+    owner_csrf = owner_login.json()["csrf_token"]
+    reset_res = client.post(
+        f"/api/users/{staff_id}/reset-password",
+        headers={"X-CSRF-Token": owner_csrf},
+        json={"new_password": "FreshStaffPass789!", "confirm_password": "FreshStaffPass789!"},
+    )
+    assert reset_res.status_code == 200
+
+    # Ama can immediately sign in with her reset password (no longer 429!)
+    ama_ok = client.post("/api/login", json={"identifier": "ama", "password": "FreshStaffPass789!"})
+    assert ama_ok.status_code == 200
+    assert ama_ok.json()["user"]["username"] == "ama"
+
+    # Re-login as owner and verify audit hash chain integrity
+    client.post("/api/login", json={"identifier": "owner", "password": "strong-pass-123"})
+    verify = client.get("/api/audit/verify")
+    assert verify.status_code == 200
+    assert verify.json()["valid"] is True

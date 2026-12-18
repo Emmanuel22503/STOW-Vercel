@@ -4,8 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#111827">
-  <title>Privacy Policy — STOW</title>
+  <title>Privacy Policy — STOW by SALCOM</title>
+  <link rel="icon" type="image/svg+xml" href="/static/stow_icon.svg">
+  <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
   <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <script src="/static/theme.js"></script>
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body data-page="legal">
@@ -18,6 +24,7 @@
           <span class="brand-mark">STOW</span>
         </a>
         <nav class="welcome-actions" aria-label="Navigation">
+          <button type="button" class="btn btn-secondary btn-sm theme-cycle-btn" data-theme-cycle aria-label="Switch color theme"><span class="theme-cycle-dot" aria-hidden="true"></span><span data-theme-label>System</span></button>
           <a href="/" class="btn btn-secondary btn-sm">Back to home</a>
         </nav>
       </div>
@@ -25,18 +32,22 @@
     <main class="legal-wrap">
       <article class="welcome-inner legal-card">
         <h1>Privacy Policy</h1>
-        <p class="muted">STOW (part of SALCOM) stores inventory, locations, waybills, and staff audit logs inside your dedicated business workspace database.</p>
+        <p class="muted">STOW by SALCOM stores inventory, locations, waybills, stock movements, and staff audit logs inside your dedicated business workspace database.</p>
         <h2>Data We Collect</h2>
-        <p>STOW stores only the business details, stock records, transfer counts, and optional sign-in identifiers (username, email address, or phone number) needed to run your stock ledger and audit log.</p>
-        <h2>Google Sign-In</h2>
-        <p>When you choose Continue with Google, STOW requests only your basic profile and verified email address to match an authorized user inside your workspace. STOW never reads, sends, or accesses your Gmail messages, Drive files, or contacts.</p>
+        <p>STOW stores only the business details, stock records, transfer counts, and optional sign-in identifiers (username, email address, or phone number) needed to run your stock ledger and tamper-evident audit log.</p>
+        <h2>Offline Draft Storage</h2>
+        <p>Offline drafts are stored in the current browser on the device where they are created. They are not automatically backed up or available on another device. Clearing browser or site data may permanently remove drafts that have not yet synchronized. Synchronize pending drafts when online before clearing browser data or changing devices.</p>
+        <p>When your device loses internet connectivity, STOW allows staff to save Stock-In, Stock-Out, and blind Physical Count drafts locally in browser storage on that device. Open Offline Drafts and choose to synchronize after reconnecting; synchronization is not automatic. Once synced to your workspace database or discarded, those local drafts are cleared.</p>
         <h2>Cookies &amp; Security</h2>
-        <p>STOW uses strictly necessary HttpOnly session cookies for authentication and CSRF protection. No third-party advertising trackers or analytics cookies are used.</p>
+        <p>STOW uses strictly necessary HttpOnly session cookies for authentication and CSRF protection, plus distributed rate limiting to protect staff logins. No third-party advertising trackers or analytics cookies are used.</p>
       </article>
     </main>
     <footer class="welcome-footer">
       <div class="welcome-inner welcome-footer-row">
-        <span class="welcome-footer-brand"><span>STOW</span><span class="muted">part of SALCOM</span></span>
+        <span class="welcome-footer-brand">
+          <span>STOW</span>
+          <span class="welcome-footer-brand">STOW by SALCOM</span>
+        </span>
         <nav class="welcome-footer-links" aria-label="Legal">
           <a href="/privacy" class="nav-link">Privacy</a>
           <a href="/terms" class="nav-link">Terms</a>

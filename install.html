@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#F6F7F9">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="STOW">
+  <title>Use STOW on your phone</title>
+  <link rel="icon" type="image/svg+xml" href="/static/stow_icon.svg">
+  <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <script src="/static/theme.js"></script>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body data-page="install">
+  <div class="install-page">
+    <header class="welcome-nav">
+      <div class="welcome-inner welcome-nav-row">
+        <a href="/welcome" class="brand-lockup" aria-label="STOW home"><img src="/static/stow_icon_light.svg" data-theme-src-light="/static/stow_icon_light.svg" data-theme-src-dark="/static/stow_icon.svg" width="32" height="32" alt=""><span class="brand-mark">STOW</span></a>
+        <button type="button" class="theme-icon-btn" data-theme-cycle data-theme-icon-state="light" aria-label="Switch to dark appearance" title="Switch to dark appearance">
+          <svg class="theme-icon theme-icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></svg>
+          <svg class="theme-icon theme-icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.9 13.1A8.8 8.8 0 0 1 10.9 3.1 8.9 8.9 0 1 0 20.9 13.1Z"></path></svg>
+        </button>
+      </div>
+    </header>
+    <main class="install-main">
+      <div class="install-content">
+        <a href="/welcome" class="install-back-link">← Back to STOW</a>
+        <div class="install-heading-mark"><img src="/static/stow_icon_light.svg" data-theme-src-light="/static/stow_icon_light.svg" data-theme-src-dark="/static/stow_icon.svg" width="52" height="52" alt=""></div>
+        <p class="section-kicker">STOW for mobile</p>
+        <h1>Use STOW on your phone.</h1>
+        <p class="install-lead">STOW is a web application. Open it in your phone's browser and, where supported, add it to your home screen for quick, app-like access.</p>
+        <div id="install-app-status" class="install-status hidden" role="status"></div>
+        <button id="btn-install-app" type="button" class="btn btn-primary btn-lg btn-full hidden">Add STOW to home screen</button>
+        <p class="install-no-store-note">No Play Store or App Store download is required. STOW opens from the web.</p>
+
+        <div class="install-instructions">
+          <article class="install-instruction-card">
+            <div class="install-instruction-number">01</div>
+            <div><h2>iPhone or iPad</h2><p>Open STOW in Safari. Tap the Share icon, choose <strong>Add to Home Screen</strong>, then confirm. The STOW icon will appear with your other apps.</p></div>
+          </article>
+          <article class="install-instruction-card">
+            <div class="install-instruction-number">02</div>
+            <div><h2>Android phone</h2><p>Open STOW in Chrome. Tap the browser menu and choose <strong>Install app</strong> or <strong>Add to Home screen</strong>, then follow the prompt.</p></div>
+          </article>
+          <article class="install-instruction-card">
+            <div class="install-instruction-number">03</div>
+            <div><h2>Already installed?</h2><p>Open STOW from your home screen, sign in with your workspace account and continue working. Your account and data remain connected to the same STOW web application.</p></div>
+          </article>
+        </div>
+        <div class="install-page-actions"><a href="/login" class="btn btn-secondary">Sign in</a><a href="/setup" class="btn btn-primary">Create workspace</a></div>
+      </div>
+    </main>
+    <footer class="welcome-footer"><div class="welcome-inner welcome-footer-row"><span class="welcome-footer-brand">STOW by SALCOM</span><nav class="welcome-footer-links" aria-label="Footer links"><a href="/privacy" class="nav-link">Privacy</a><a href="/terms" class="nav-link">Terms</a></nav></div></footer>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

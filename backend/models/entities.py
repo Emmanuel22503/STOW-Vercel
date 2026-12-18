@@ -1,5 +1,6 @@
 from datetime import datetime, timezone
-from sqlalchemy import String, Integer, Float, Boolean, DateTime, ForeignKey, Text, UniqueConstraint
+from decimal import Decimal
+from sqlalchemy import String, Integer, Numeric, Boolean, DateTime, ForeignKey, Text, UniqueConstraint, Index
 from sqlalchemy.orm import Mapped, mapped_column
 from backend.core.database import Base
 
@@ -39,8 +40,8 @@ class Item(Base):
     name: Mapped[str] = mapped_column(String(180))
     unit: Mapped[str] = mapped_column(String(40), default="unit")
     category: Mapped[str] = mapped_column(String(100), default="")
-    unit_cost_ghs: Mapped[float] = mapped_column(Float, default=0)
-    reorder_point: Mapped[float] = mapped_column(Float, default=0)
+    unit_cost_ghs: Mapped[Decimal] = mapped_column(Numeric(14, 2), default=Decimal("0.00"))
+    reorder_point: Mapped[Decimal] = mapped_column(Numeric(14, 4), default=Decimal("0.0000"))
     batch_no: Mapped[str] = mapped_column(String(100), default="")
     expiry_date: Mapped[str] = mapped_column(String(20), default="")
     active: Mapped[bool] = mapped_column(Boolean, default=True)
@@ -52,8 +53,28 @@ class StockBalance(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     item_id: Mapped[int] = mapped_column(ForeignKey("items.id"), index=True)
     location_id: Mapped[int] = mapped_column(ForeignKey("locations.id"), index=True)
-    quantity: Mapped[float] = mapped_column(Float, default=0)
-    average_cost: Mapped[float] = mapped_column(Float, default=0)
+    quantity: Mapped[Decimal] = mapped_column(Numeric(14, 4), default=Decimal("0.0000"))
+    average_cost: Mapped[Decimal] = mapped_column(Numeric(14, 2), default=Decimal("0.00"))
+
+
+class StockMovement(Base):
+    __tablename__ = "stock_movements"
+    __table_args__ = (
+        Index("ix_stock_movements_loc_created", "location_id", "created_at"),
+        Index("uq_stock_movements_idempotency_key", "idempotency_key", unique=True),
+    )
+    id: Mapped[int] = mapped_column(primary_key=True)
+    item_id: Mapped[int] = mapped_column(ForeignKey("items.id"), index=True)
+    location_id: Mapped[int] = mapped_column(ForeignKey("locations.id"), index=True)
+    movement_type: Mapped[str] = mapped_column(String(40), index=True)  # stock_in | stock_out | wastage | write_off_loss | excess_adjustment
+    quantity: Mapped[Decimal] = mapped_column(Numeric(14, 4))
+    unit_cost_ghs: Mapped[Decimal] = mapped_column(Numeric(14, 2), default=Decimal("0.00"))
+    total_value_ghs: Mapped[Decimal] = mapped_column(Numeric(14, 2), default=Decimal("0.00"))
+    idempotency_key: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    reason: Mapped[str] = mapped_column(String(255), default="")
+    reference: Mapped[str] = mapped_column(String(120), default="")
+    created_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)
 
 
 class Transfer(Base):
@@ -71,6 +92,7 @@ class Transfer(Base):
     received_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
     received_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    receipt_request_key: Mapped[str | None] = mapped_column(String(100), nullable=True)
 
 
 class TransferLine(Base):
@@ -79,9 +101,9 @@ class TransferLine(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     transfer_id: Mapped[int] = mapped_column(ForeignKey("transfers.id"), index=True)
     item_id: Mapped[int] = mapped_column(ForeignKey("items.id"))
-    qty_sent: Mapped[float] = mapped_column(Float)
-    dispatched_unit_cost: Mapped[float] = mapped_column(Float, default=0)
-    qty_received: Mapped[float | None] = mapped_column(Float, nullable=True)
+    qty_sent: Mapped[Decimal] = mapped_column(Numeric(14, 4))
+    dispatched_unit_cost: Mapped[Decimal] = mapped_column(Numeric(14, 2), default=Decimal("0.00"))
+    qty_received: Mapped[Decimal | None] = mapped_column(Numeric(14, 4), nullable=True)
 
 
 class Variance(Base):
@@ -93,6 +115,7 @@ class Variance(Base):
     resolved_by: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
     resolved_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     resolution_reason: Mapped[str] = mapped_column(Text, default="")
+    resolution_action: Mapped[str] = mapped_column(String(40), default="")
 
 
 class AuditEvent(Base):
@@ -106,6 +129,14 @@ class AuditEvent(Base):
     previous_hash: Mapped[str] = mapped_column(String(64), default="")
     event_hash: Mapped[str] = mapped_column(String(64))
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)
+
+
+class LoginAttempt(Base):
+    __tablename__ = "login_attempts"
+    __table_args__ = (Index("ix_login_attempts_key_time", "key", "attempted_at"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    key: Mapped[str] = mapped_column(String(200), index=True)
+    attempted_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)
 
 
 class AppSetting(Base):
