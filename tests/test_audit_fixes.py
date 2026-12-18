@@ -383,7 +383,8 @@ def test_alembic_migrations_upgrade_and_downgrade(tmp_path):
     assert up_again.returncode == 0, up_again.stderr
 
 
-def test_vercel_build_entrypoint_and_config():
+def test_vercel_build_entrypoint_and_config(monkeypatch):
+    monkeypatch.delenv("DATABASE_URL", raising=False)
     import json
 
     project_root = Path(__file__).resolve().parent.parent
