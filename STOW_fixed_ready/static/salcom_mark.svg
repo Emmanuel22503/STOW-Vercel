@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Upper Cantilever Beam -->
+  <polygon points="56,8 21,8 11.3,25.5 23.3,25.5 27.5,18 50.4,18" fill="#0F172A"/>
+  <!-- Central Architectural Glass Plane -->
+  <polygon points="10.2,27.5 48.8,27.5 53.8,36.5 15.2,36.5" fill="#0D6E52"/>
+  <!-- Signal Mint Architectural Glass Edge -->
+  <polygon points="10.2,27.5 48.8,27.5 49.9,29.5 11.3,29.5" fill="#34D399"/>
+  <!-- Lower Cantilever Beam -->
+  <polygon points="8,56 43,56 52.7,38.5 40.7,38.5 36.5,46 13.6,46" fill="#0F172A"/>
+</svg>
